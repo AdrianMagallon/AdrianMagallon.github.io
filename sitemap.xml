@@ -2,7 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://adrianmagallon.com/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://adrianmagallon.com/projects/ESP32-S3-Pocket-Player/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://adrianmagallon.com/projects/Fire-Alert-Pillow/</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://adrianmagallon.com/projects/ESP-CAM/</loc>
