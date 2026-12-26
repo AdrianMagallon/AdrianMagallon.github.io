@@ -33,9 +33,10 @@ export function createPanel(hero) {
     <label><span class="row">Signals <output data-for="signalBrightness"></output></span>
       <input type="range" name="signalBrightness" min="0" max="2" step="0.05" />
     </label>
-    <div class="pair">
+    <div class="pair colors">
       <label>Color <input type="color" name="color" /></label>
       <label>Background <input type="color" name="background" /></label>
+      <label>Grid <input type="color" name="grid" /></label>
     </div>
     <div class="pair">
       <button type="button" data-action="reset">Reset</button>
@@ -57,7 +58,7 @@ export function createPanel(hero) {
     form.querySelector(`[data-for="${name}"]`).textContent = format[name](value);
   }
   function fill() {
-    for (const name of ["shape", "text", "particleCount", "scatterIntensity", "reformSeconds", "signalBrightness", "color", "background"]) {
+    for (const name of ["shape", "text", "particleCount", "scatterIntensity", "reformSeconds", "signalBrightness", "color", "background", "grid"]) {
       field(name).value = hero.settings[name];
       if (format[name]) showValue(name, hero.settings[name]);
     }
@@ -107,7 +108,7 @@ export function createPanel(hero) {
     if (action === "reset") {
       report(null);
       Object.assign(hero.settings, original);
-      for (const name of ["text", "particleCount", "color", "background", "shape"]) await change(name, original[name]);
+      for (const name of ["text", "particleCount", "color", "background", "grid", "shape"]) await change(name, original[name]);
       fill();
     } else if (action === "copy") {
       const { image, model, ...rest } = hero.settings;

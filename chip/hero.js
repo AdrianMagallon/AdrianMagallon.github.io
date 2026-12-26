@@ -124,7 +124,7 @@ export class Hero {
     this.setColors();
 
     // Throws when the browser has no WebGL 2; the text stays up on its own.
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
 
     // Room for 512 x 512 particles, or more if the config asks for it.
     this.size = Math.min(
@@ -201,7 +201,7 @@ export class Hero {
     if (name === "particleCount") {
       this.adaptive = false; // an explicit choice wins
       this.setCount(value);
-    } else if (name === "color" || name === "background") {
+    } else if (["color", "background", "grid"].includes(name)) {
       this.setColors();
     } else if (name === "text") {
       this.setText(value);
@@ -237,12 +237,14 @@ export class Hero {
   }
 
   setColors() {
-    const { color, background } = this.settings;
+    const { color, background, grid } = this.settings;
     this.container.style.setProperty("--hero-fg", color);
     this.container.style.setProperty("--hero-bg", background);
+    this.container.style.setProperty("--hero-grid", grid);
     if (!this.uniforms) return;
     this.uniforms.uColor.value.set(color);
-    this.renderer.setClearColor(background, 1);
+    // See-through, so the background and grid come from hero.css.
+    this.renderer.setClearColor(0x000000, 0);
   }
 
   setText(text) {

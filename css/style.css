@@ -41,12 +41,6 @@ body > section.particle-hero {
   /* Swiping up or down still scrolls the page on phones; sideways drags
      and taps go to the particles. */
   touch-action: pan-y;
-  /* Fades out at the bottom so the page's blue grid shows through. */
-  background: linear-gradient(var(--hero-bg) 80%, transparent);
-}
-section.particle-hero canvas {
-  -webkit-mask-image: linear-gradient(#000 80%, transparent);
-  mask-image: linear-gradient(#000 80%, transparent);
 }
 .hero-scroll {
   position: absolute;

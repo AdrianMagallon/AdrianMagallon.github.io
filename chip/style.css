@@ -1,9 +1,9 @@
 /* The /chip/ page around the hero: full-screen layout and settings panel. */
 
 :root {
-  --panel: #14161a;
-  --panel-line: #3a3f47;
-  --panel-soft: #aab0b9;
+  --panel: #0a1420;
+  --panel-line: #3d5166;
+  --panel-soft: #b9c3cf;
 }
 
 * { box-sizing: border-box; }
@@ -11,7 +11,7 @@
 
 body {
   margin: 0;
-  background: #08090b;
+  background: #0e1a2b;
   font-family: "IBM Plex Sans", sans-serif;
   overflow: hidden;
 }
@@ -47,7 +47,7 @@ body {
   right: 24px;
   bottom: max(16px, env(safe-area-inset-bottom));
   padding: 0 16px;
-  color: #f2f4f7;
+  color: #f7f3e9;
   background: var(--panel);
   border: 1px solid var(--panel-line);
   border-radius: 4px;
@@ -68,7 +68,7 @@ body {
   gap: 14px;
   padding: 18px;
   font-size: 14px;
-  color: #f2f4f7;
+  color: #f7f3e9;
   background: var(--panel);
   border: 1px solid var(--panel-line);
   border-radius: 4px;
@@ -84,14 +84,14 @@ body {
   /* Below 16px, iPhones zoom the page when a field is tapped. */
   font-size: 16px;
   color: inherit;
-  accent-color: #f2f4f7;
+  accent-color: #f7f3e9;
 }
 .panel select,
 .panel input[type="text"],
 .panel button {
   min-height: 40px;
   padding: 0 10px;
-  background: #08090b;
+  background: #0e1a2b;
   border: 1px solid var(--panel-line);
   border-radius: 3px;
 }
@@ -99,12 +99,13 @@ body {
 .panel input[type="color"] {
   height: 36px;
   padding: 2px;
-  background: #08090b;
+  background: #0e1a2b;
   border: 1px solid var(--panel-line);
   border-radius: 3px;
 }
 .panel .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel .colors { grid-template-columns: 1fr 1fr 1fr; }
 .panel button { cursor: pointer; }
 .panel .status { margin: 0; min-height: 1.4em; line-height: 1.4; color: var(--panel-soft); }
 
-.panel :focus-visible, .panel-toggle:focus-visible { outline: 2px solid #f2f4f7; outline-offset: 3px; }
+.panel :focus-visible, .panel-toggle:focus-visible { outline: 2px solid #f7f3e9; outline-offset: 3px; }

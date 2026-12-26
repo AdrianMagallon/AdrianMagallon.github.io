@@ -38,6 +38,9 @@ export const CONFIG = {
   // Particle size in pixels.
   particleSize: 1.5,
 
-  color: "#f2f4f7",
-  background: "#08090b"
+  // These match the cream cards and blue grid in css/style.css. Set grid to
+  // "transparent" for a plain background.
+  color: "#f7f3e9",
+  background: "#0e1a2b",
+  grid: "#16283f"
 };
