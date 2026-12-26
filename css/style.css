@@ -32,6 +32,30 @@ a { color: inherit; }
   font-family: "Space Mono", monospace;
 }
 
+/* ---------- Particle hero (homepage) ----------
+   Most of its styling is in chip/hero.css, shared with /chip/. */
+
+body > section.particle-hero {
+  height: 100vh;
+  height: 100svh;
+  /* Swiping up or down still scrolls the page on phones; sideways drags
+     and taps go to the particles. */
+  touch-action: pan-y;
+}
+.hero-scroll {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.hero-scroll:hover { text-decoration: underline; }
+
 /* ---------- Header ---------- */
 
 header.site-header {

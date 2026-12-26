@@ -1,7 +1,7 @@
 // ===== EDIT THIS FILE =====
-// Settings for the particle page. The "Settings" button on the page changes
-// the same values live, and its "Copy settings" button gives you text you
-// can paste over the matching lines here.
+// Settings for the particle hero on the homepage and on /chip/. The
+// "Settings" button on /chip/ changes the same values live, and its "Copy
+// settings" button gives you text you can paste over the matching lines here.
 
 export const CONFIG = {
   // Words drawn in outline on top of the particles.
@@ -30,9 +30,17 @@ export const CONFIG = {
   // Seconds to get back into shape once the pointer stops.
   reformSeconds: 1.5,
 
+  // Pulses of light that run along the chip's traces. Brightness 0 turns
+  // them off.
+  signalSpeed: 0.8,
+  signalBrightness: 1,
+
   // Particle size in pixels.
   particleSize: 1.5,
 
-  color: "#f2f4f7",
-  background: "#08090b"
+  // These match the cream cards and blue grid in css/style.css. Set grid to
+  // "transparent" for a plain background.
+  color: "#f7f3e9",
+  background: "#0e1a2b",
+  grid: "#16283f"
 };

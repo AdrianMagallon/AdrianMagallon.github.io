@@ -1,9 +1,9 @@
+/* The /chip/ page around the hero: full-screen layout and settings panel. */
+
 :root {
-  --bg: #08090b;
-  --fg: #f2f4f7;
-  --panel: #14161a;
-  --panel-line: #3a3f47;
-  --panel-soft: #aab0b9;
+  --panel: #0a1420;
+  --panel-line: #3d5166;
+  --panel-soft: #b9c3cf;
 }
 
 * { box-sizing: border-box; }
@@ -11,49 +11,16 @@
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
+  background: #0e1a2b;
   font-family: "IBM Plex Sans", sans-serif;
   overflow: hidden;
 }
 
-.hero {
+.particle-hero {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
   /* Dragging a finger scatters particles instead of scrolling. */
   touch-action: none;
-}
-
-#stage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* ---------- Outlined text ---------- */
-
-h1 {
-  position: relative;
-  margin: 0;
-  /* --chars is the length of the longest line, set by main.js, so any
-     wording fits the width of the screen. */
-  font-size: min(calc(128vw / var(--chars, 15)), 30vh);
-  font-weight: 600;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  /* The letters are see-through, but darkened so the outline stands out
-     from the particles behind it. */
-  color: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-text-stroke: clamp(1.6px, 0.14vw, 2.6px) var(--fg);
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 /* ---------- Controls ---------- */
@@ -67,7 +34,7 @@ h1 {
   min-height: 44px;
   font: inherit;
   font-size: 14px;
-  color: var(--fg);
+  color: inherit;
 }
 .home-link {
   top: max(12px, env(safe-area-inset-top));
@@ -80,7 +47,7 @@ h1 {
   right: 24px;
   bottom: max(16px, env(safe-area-inset-bottom));
   padding: 0 16px;
-  color: #f2f4f7;
+  color: #f7f3e9;
   background: var(--panel);
   border: 1px solid var(--panel-line);
   border-radius: 4px;
@@ -101,7 +68,7 @@ h1 {
   gap: 14px;
   padding: 18px;
   font-size: 14px;
-  color: #f2f4f7;
+  color: #f7f3e9;
   background: var(--panel);
   border: 1px solid var(--panel-line);
   border-radius: 4px;
@@ -117,14 +84,14 @@ h1 {
   /* Below 16px, iPhones zoom the page when a field is tapped. */
   font-size: 16px;
   color: inherit;
-  accent-color: #f2f4f7;
+  accent-color: #f7f3e9;
 }
 .panel select,
 .panel input[type="text"],
 .panel button {
   min-height: 40px;
   padding: 0 10px;
-  background: #08090b;
+  background: #0e1a2b;
   border: 1px solid var(--panel-line);
   border-radius: 3px;
 }
@@ -132,13 +99,13 @@ h1 {
 .panel input[type="color"] {
   height: 36px;
   padding: 2px;
-  background: #08090b;
+  background: #0e1a2b;
   border: 1px solid var(--panel-line);
   border-radius: 3px;
 }
 .panel .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel .colors { grid-template-columns: 1fr 1fr 1fr; }
 .panel button { cursor: pointer; }
 .panel .status { margin: 0; min-height: 1.4em; line-height: 1.4; color: var(--panel-soft); }
 
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-.panel :focus-visible, .panel-toggle:focus-visible { outline-color: #f2f4f7; }
+.panel :focus-visible, .panel-toggle:focus-visible { outline: 2px solid #f7f3e9; outline-offset: 3px; }

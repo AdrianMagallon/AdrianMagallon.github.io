@@ -1,0 +1,72 @@
+/* The particle hero, shared by the homepage and /chip/. */
+
+.particle-hero {
+  /* hero.js replaces these with the colors in config.js. */
+  --hero-bg: #0e1a2b;
+  --hero-grid: #16283f;
+  --hero-fg: #f7f3e9;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* The same 36px grid as the rest of the site. */
+  background:
+    linear-gradient(var(--hero-grid) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px) 0 0 / 36px 36px,
+    var(--hero-bg);
+  color: var(--hero-fg);
+  font-family: "IBM Plex Sans", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.particle-hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.particle-hero [hidden] { display: none; }
+
+.particle-hero h1 {
+  position: relative;
+  margin: 0;
+  /* --chars is the length of the longest line, set by hero.js, so any
+     wording fits the width of the screen. */
+  font-size: min(calc(128vw / var(--chars, 15)), 30vh);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* The letters are see-through, but darkened so the outline stands out
+     from the particles behind it. */
+  color: color-mix(in srgb, var(--hero-bg) 62%, transparent);
+  -webkit-text-stroke: clamp(1.6px, 0.14vw, 2.6px) var(--hero-fg);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (orientation: portrait) {
+  .particle-hero h1 { --chars: 8; }
+  .particle-hero h1 span { display: block; }
+}
+
+/* Only shown to visitors whose device is set to reduce motion. */
+.particle-hero .play-motion {
+  position: absolute;
+  left: 24px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  color: #f7f3e9;
+  background: #0a1420;
+  border: 1px solid #3d5166;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.particle-hero .play-motion:hover { border-color: #b9c3cf; }
+.particle-hero :focus-visible { outline: 2px solid var(--hero-fg); outline-offset: 3px; }
