@@ -24,7 +24,7 @@
   "url": "https://adrianmagallon.com/projects/ESP-CAM/",
   "codeRepository": "https://github.com/AdrianMagallon/ESP-CAM",
   "programmingLanguage": "C++",
-  "dateModified": "2026-11-15T06:08:42Z",
+  "dateModified": "2026-12-26T11:49:05Z",
   "author": {
     "@type": "Person",
     "name": "Adrian Magallon",
@@ -55,7 +55,7 @@
         <tr><td>Primary language</td><td>C++</td></tr>
         <tr><td>Full stack</td><td>C++, C</td></tr>
         <tr><td>Created</td><td>Aug 24, 2026</td></tr>
-        <tr><td>Last updated</td><td>Nov 15, 2026</td></tr>
+        <tr><td>Last updated</td><td>Dec 26, 2026</td></tr>
         <tr><td>Stars</td><td>0</td></tr>
         <tr><td>License</td><td>MIT License</td></tr>
       </table>
@@ -72,10 +72,10 @@
 <ul dir="auto">
 <li><strong>Boots as its own WiFi access point</strong> (<code>ESP32-S3-Cam</code>, open only to devices that know the password) instead of joining an existing network, so it works anywhere with no setup.</li>
 <li><strong>Streams live video over HTTP</strong> as MJPEG on port 81, and serves a single-page web app on port 80 with a camera view and a photo gallery view.</li>
-<li><strong>Captures and stores photos on a microSD card</strong>, mounted over 1-bit SD_MMC, in a flat <code>/photos</code> directory. The web UI and the on-device UI can both browse, view, and delete saved photos.</li>
+<li><strong>Captures and stores photos on a microSD card</strong>, mounted over 1-bit SD_MMC, in a flat <code>/photos</code> directory. Files are numbered upward (<code>photo_1.jpg</code>, <code>photo_2.jpg</code>, ...) and the count carries on from what's already on the card, so a reboot never reuses a name. The web UI and the on-device UI can both browse, view, and delete saved photos. If there's no card, the camera still boots and streams — saving and the gallery just report "No SD card".</li>
 <li><strong>Drives a local touchscreen</strong> (TFT_eSPI + TJpg_Decoder for JPEG-to-screen rendering) with the same two views — live camera and gallery — including on-screen buttons for capture, gallery navigation, and delete. Touch calibration runs once and is cached in flash (NVS) so it doesn't need to be redone on every boot.</li>
 <li><strong>Watches its own WiFi radio.</strong> A low-priority background task checks every 10 seconds that the access point is still up and automatically brings it back if it ever drops, since the streaming server otherwise has no way to notice a dead radio on its own.</li>
-<li><strong>Reacts to a physical touch button</strong> wired to pin 14 — five taps within a 2-second window register as a deliberate gesture (debounced in an interrupt handler) rather than a router that's easy to trigger by accident.</li>
+<li><strong>Reacts to a physical touch button</strong> wired to pin 14 — five taps in a row, each within 2 seconds of the one before (debounced in an interrupt handler), switch the screen between the camera and gallery views. Needing five taps makes it a deliberate gesture rather than something that's easy to trigger by accident.</li>
 </ul>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Hardware</h2></div>
 <ul dir="auto">
@@ -107,11 +107,11 @@
 </tr>
 <tr>
 <td><code>storage</code></td>
-<td>Mounts the SD card and handles saving, listing, and deleting photos</td>
+<td>Mounts the SD card and handles saving, listing, and deleting photos, plus the filename check that everything coming in over HTTP has to pass</td>
 </tr>
 <tr>
 <td><code>stream_server</code></td>
-<td>Runs two HTTP servers (API on port 80, MJPEG stream on port 81) and serves the web UI</td>
+<td>Runs two HTTP servers (API on port 80, MJPEG stream on port 81) and serves the web UI. <code>/capture</code> and <code>/delete</code> are POST; <code>/photos</code> and <code>/photo</code> are GET</td>
 </tr>
 <tr>
 <td><code>button</code></td>
@@ -119,7 +119,7 @@
 </tr>
 <tr>
 <td><code>display</code></td>
-<td>Low-level TFT driving: JPEG-to-screen rendering, touch calibration (cached in NVS), brightness scaling, and drawing primitives (buttons, toasts)</td>
+<td>Low-level TFT driving: JPEG-to-screen rendering (shrunk and centred to fit), touch calibration (cached in NVS), brightness scaling, and drawing primitives (buttons, toasts, messages)</td>
 </tr>
 <tr>
 <td><code>local_ui</code></td>
@@ -127,12 +127,12 @@
 </tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<p dir="auto"><code>main.cpp</code> brings all of these up in order at boot — camera, storage, WiFi AP (plus the watchdog), HTTP servers, display, then the button and local UI — halting with a serial error message if any stage fails, since a partially-initialized board is more confusing to debug than one that stops cleanly.</p>
+<p dir="auto"><code>main.cpp</code> brings all of these up in order at boot — display, camera, storage, WiFi AP (plus the watchdog), HTTP servers, then the button and local UI. The display goes first so that if the camera, WiFi, or HTTP servers fail, the error is shown on the screen (and on serial) before the board halts, since a partially-initialized board is more confusing to debug than one that stops cleanly. A missing SD card is the one exception: it's reported and the board carries on without it.</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Getting started</h2></div>
 <ol dir="auto">
 <li>Install <a href="https://platformio.org/" rel="nofollow">PlatformIO</a> (CLI or the VS Code extension).</li>
 <li>Wire up the hardware per <code>Hardware/Schematic.pdf</code>, or adapt the pin definitions at the top of <code>src/camera.cpp</code>, <code>src/storage.cpp</code>, and <code>include/user_setup.h</code> if you're using a different board layout.</li>
-<li>Open <code>src/main.cpp</code> and change <code>WIFI_SSID</code> / <code>WIFI_PASS</code> before flashing — the defaults are placeholders and shouldn't be shipped as-is.</li>
+<li>Copy <code>include/secrets.example.h</code> to <code>include/secrets.h</code> and set your own <code>WIFI_SSID</code> / <code>WIFI_PASS</code> there before flashing. <code>secrets.h</code> is ignored by git, so your password stays out of the repo. Without that file the build falls back to the placeholder defaults in <code>src/main.cpp</code>, which shouldn't be shipped as-is.</li>
 <li>Insert a microSD card, then build and upload:
 <div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="pio run --target upload"><pre class="notranslate"><code>pio run --target upload
 </code></pre></div>
@@ -148,7 +148,7 @@
           <div class="file-row">
             <span>.gitignore</span>
             <span>
-              <span class="file-type">0.1 KB</span>
+              <span class="file-type">0.2 KB</span>
               &nbsp;·&nbsp;
               <a href="https://raw.githubusercontent.com/AdrianMagallon/ESP-CAM/main/.gitignore" download>Download</a>
             </span>
@@ -164,7 +164,7 @@
           <div class="file-row">
             <span>README.md</span>
             <span>
-              <span class="file-type">4.7 KB</span>
+              <span class="file-type">5.6 KB</span>
               &nbsp;·&nbsp;
               <a href="https://raw.githubusercontent.com/AdrianMagallon/ESP-CAM/main/README.md" download>Download</a>
             </span>
