@@ -1,6 +1,6 @@
+/* The /chip/ page around the hero: full-screen layout and settings panel. */
+
 :root {
-  --bg: #08090b;
-  --fg: #f2f4f7;
   --panel: #14161a;
   --panel-line: #3a3f47;
   --panel-soft: #aab0b9;
@@ -11,49 +11,16 @@
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
+  background: #08090b;
   font-family: "IBM Plex Sans", sans-serif;
   overflow: hidden;
 }
 
-.hero {
+.particle-hero {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
   /* Dragging a finger scatters particles instead of scrolling. */
   touch-action: none;
-}
-
-#stage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* ---------- Outlined text ---------- */
-
-h1 {
-  position: relative;
-  margin: 0;
-  /* --chars is the length of the longest line, set by main.js, so any
-     wording fits the width of the screen. */
-  font-size: min(calc(128vw / var(--chars, 15)), 30vh);
-  font-weight: 600;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  /* The letters are see-through, but darkened so the outline stands out
-     from the particles behind it. */
-  color: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-text-stroke: clamp(1.6px, 0.14vw, 2.6px) var(--fg);
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 /* ---------- Controls ---------- */
@@ -67,7 +34,7 @@ h1 {
   min-height: 44px;
   font: inherit;
   font-size: 14px;
-  color: var(--fg);
+  color: inherit;
 }
 .home-link {
   top: max(12px, env(safe-area-inset-top));
@@ -140,5 +107,4 @@ h1 {
 .panel button { cursor: pointer; }
 .panel .status { margin: 0; min-height: 1.4em; line-height: 1.4; color: var(--panel-soft); }
 
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-.panel :focus-visible, .panel-toggle:focus-visible { outline-color: #f2f4f7; }
+.panel :focus-visible, .panel-toggle:focus-visible { outline: 2px solid #f2f4f7; outline-offset: 3px; }

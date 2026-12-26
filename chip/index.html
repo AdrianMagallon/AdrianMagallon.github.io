@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="hero.css" />
   <link rel="stylesheet" href="style.css" />
   <!-- Tells the browser which file "three" means in the scripts. -->
   <script type="importmap">
@@ -22,13 +23,13 @@
   </script>
 </head>
 <body>
-  <main class="hero" id="hero">
-    <canvas id="stage" aria-hidden="true"></canvas>
+  <main class="particle-hero" id="hero">
+    <canvas aria-hidden="true"></canvas>
     <!-- Replaced by `text` in config.js once the script runs. -->
-    <h1 id="wordmark"><span>Adrian</span> <span>Magallon</span></h1>
+    <h1><span>Adrian</span> <span>Magallon</span></h1>
+    <a class="home-link" href="../">← Portfolio</a>
+    <button class="play-motion" type="button" hidden>Play motion</button>
   </main>
-
-  <a class="home-link" href="../">← Portfolio</a>
 
   <button class="panel-toggle" id="panel-toggle" type="button" aria-expanded="false" aria-controls="panel" hidden>Settings</button>
   <form class="panel" id="panel" aria-label="Particle settings" hidden></form>

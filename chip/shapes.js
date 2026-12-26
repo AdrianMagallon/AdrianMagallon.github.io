@@ -5,6 +5,10 @@
 // y within about ±1.3 to fill the screen; brightness goes from 0 to 1.
 // Points must be random rather than in order, because slower devices draw
 // only the first part of the list.
+//
+// A point can carry two more numbers, `travel` and `phase`, to have pulses
+// of light run past it: how far along its path it is, and an offset (0 to 1)
+// so that paths don't all pulse together.
 
 const { PI, sin, cos, sqrt, abs, sign, floor, min, max, random } = Math;
 const TAU = PI * 2;
@@ -23,13 +27,13 @@ function seeded(seed) {
   };
 }
 
-function rotateX([x, y, z, b], angle) {
+function rotateX([x, y, z, ...rest], angle) {
   const c = cos(angle), s = sin(angle);
-  return [x, y * c - z * s, y * s + z * c, b];
+  return [x, y * c - z * s, y * s + z * c, ...rest];
 }
-function rotateZ([x, y, z, b], angle) {
+function rotateZ([x, y, z, ...rest], angle) {
   const c = cos(angle), s = sin(angle);
-  return [x * c - y * s, x * s + y * c, z, b];
+  return [x * c - y * s, x * s + y * c, z, ...rest];
 }
 
 // Chooses one of [weight, function] pairs, so each part of a shape gets a
@@ -47,8 +51,11 @@ function mixture(parts) {
 }
 
 // Random point on a set of line segments [x1, y1, z1, x2, y2, z2], spread
-// evenly by length. `width` thickens the lines within the flat x/y plane.
-function onSegments(segments, width) {
+// evenly by length. `width` thickens the lines within the flat x/y plane, and
+// `outline` is the share of points placed right on the two long edges.
+// Returns [x, y, z, on an edge?, travel, phase]; the last two come from the
+// optional 7th and 8th values of a segment.
+function onSegments(segments, width, outline = 0) {
   const ends = [];
   let total = 0;
   for (const [x1, y1, z1, x2, y2, z2] of segments) {
@@ -62,14 +69,18 @@ function onSegments(segments, width) {
       const middle = (low + high) >> 1;
       if (ends[middle] < r) low = middle + 1; else high = middle;
     }
-    const [x1, y1, z1, x2, y2, z2] = segments[low];
+    const [x1, y1, z1, x2, y2, z2, start, phase] = segments[low];
     const t = random();
     const length = Math.hypot(x2 - x1, y2 - y1) || 1;
-    const side = between(-width, width);
+    const onEdge = random() < outline;
+    const side = onEdge ? width * pick([-1, 1]) * between(0.94, 1) : between(-width, width);
     return [
       x1 + (x2 - x1) * t - ((y2 - y1) / length) * side,
       y1 + (y2 - y1) * t + ((x2 - x1) / length) * side,
-      z1 + (z2 - z1) * t
+      z1 + (z2 - z1) * t,
+      onEdge,
+      start + t * Math.hypot(x2 - x1, y2 - y1, z2 - z1),
+      phase
     ];
   };
 }
@@ -88,38 +99,69 @@ function boxEdges(hx, hy, z0, z1) {
 
 // ---------- microchip ----------
 
+const CHIP = { BODY: 0.8, DIE: 0.36, TOP: 0.09, DIE_TOP: 0.17, BOARD: -0.13, PINS: 14 };
+const CHIP_TURN = 0.5, CHIP_LEAN = -0.82, CHIP_RAISE = 0.25;
+
+// Is the straight line from the eye to a point blocked by the chip? Boxes
+// are a hair smaller than drawn, so points on their surface stay visible.
+const CHIP_BOXES = [
+  [CHIP.BODY - 0.008, -CHIP.TOP + 0.008, CHIP.TOP - 0.008],
+  [CHIP.DIE - 0.008, 0, CHIP.DIE_TOP - 0.008]
+];
+const CHIP_EYE = rotateZ(rotateX([0, -CHIP_RAISE, 6], -CHIP_LEAN), -CHIP_TURN);
+
+function hiddenByChip(point) {
+  return CHIP_BOXES.some(([half, bottom, top]) => {
+    let enter = 0, leave = 1;
+    for (let axis = 0; axis < 3; axis++) {
+      const low = axis === 2 ? bottom : -half, high = axis === 2 ? top : half;
+      const from = CHIP_EYE[axis], along = point[axis] - from;
+      const a = (low - from) / along, b = (high - from) / along;
+      enter = max(enter, min(a, b));
+      leave = min(leave, max(a, b));
+    }
+    return enter < leave;
+  });
+}
+
 function chip() {
   const rand = seeded(7);
-  const BODY = 0.8, DIE = 0.36, TOP = 0.09, DIE_TOP = 0.17, BOARD = -0.13;
-  const PINS = 14;
+  const { BODY, DIE, TOP, DIE_TOP, BOARD, PINS } = CHIP;
 
   // Everything is laid out for the right-hand side, then turned to the
-  // other three.
+  // other three. Each wire, pin and trace is one path for the signals.
   const pins = [], traces = [], wires = [], vias = [];
   for (let side = 0; side < 4; side++) {
-    const turn = ([x, y, z]) => rotateZ([x, y, z], (side * PI) / 2).slice(0, 3);
-    const line = (list, a, b) => list.push([...turn(a), ...turn(b)]);
+    const turn = (p) => rotateZ(p, (side * PI) / 2);
 
     for (let i = 0; i < PINS; i++) {
       const y = ((i + 0.5) / PINS - 0.5) * 1.42;
-
-      // Pin: out of the body, down, and flat onto the board.
-      line(pins, [BODY, y, 0], [BODY + 0.08, y, 0]);
-      line(pins, [BODY + 0.08, y, 0], [BODY + 0.11, y, BOARD]);
-      line(pins, [BODY + 0.11, y, BOARD], [BODY + 0.23, y, BOARD]);
-
-      // Fine wire from the die to the pin.
-      line(wires, [DIE, y * 0.46, DIE_TOP], [BODY - 0.06, y, TOP]);
-
-      // Trace: straight, a 45 degree jog, straight again, ending in a via.
       const spread = y * 0.75;
       const jog = BODY + 0.3;
       const jogEnd = jog + abs(spread);
-      const end = max(jogEnd + 0.05, between2(1.4, 1.95, rand));
-      line(traces, [BODY + 0.23, y, BOARD], [jog, y, BOARD]);
-      line(traces, [jog, y, BOARD], [jogEnd, y + spread, BOARD]);
-      line(traces, [jogEnd, y + spread, BOARD], [end, y + spread, BOARD]);
-      vias.push(turn([end + 0.035, y + spread, BOARD]));
+      const end = max(jogEnd + 0.05, between2(1.38, 1.74, rand));
+      const phase = rand();
+      const inward = rand() < 0.35;
+
+      const path = [
+        [wires, [DIE, y * 0.46, DIE_TOP], [BODY - 0.06, y, TOP]],
+        // Pin: out of the body, down, and flat onto the board.
+        [pins, [BODY, y, 0], [BODY + 0.08, y, 0]],
+        [pins, [BODY + 0.08, y, 0], [BODY + 0.11, y, BOARD]],
+        [pins, [BODY + 0.11, y, BOARD], [BODY + 0.23, y, BOARD]],
+        // Trace: straight, a 45 degree jog, straight again, then a via.
+        [traces, [BODY + 0.23, y, BOARD], [jog, y, BOARD]],
+        [traces, [jog, y, BOARD], [jogEnd, y + spread, BOARD]],
+        [traces, [jogEnd, y + spread, BOARD], [end, y + spread, BOARD]]
+      ];
+      // Signals that come in from outside follow the same path reversed.
+      if (inward) path.reverse().forEach((step) => { [step[1], step[2]] = [step[2], step[1]]; });
+      let travel = 0;
+      for (const [list, a, b] of path) {
+        list.push([...turn(a), ...turn(b), travel, phase]);
+        travel += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      }
+      vias.push([...turn([end + 0.035, y + spread, BOARD]), inward ? 0 : travel, phase]);
     }
   }
 
@@ -149,44 +191,48 @@ function chip() {
   };
   split(-DIE + 0.03, -DIE + 0.03, DIE - 0.03, DIE - 0.03, 5);
 
-  const lit = (sample, low, high = low) => () => {
-    const [x, y, z] = sample();
-    return [x, y, z, between(low, high)];
+  // Gives points on lines a brightness, with outlines as bright as `edge`.
+  const lit = (sample, low, high = low, edge = high) => () => {
+    const point = sample();
+    point[3] = point[3] ? edge : between(low, high);
+    return point;
   };
 
   const sample = mixture([
     // Body: a faint top, visible sides and crisp edges.
-    [14, () => [between(-BODY, BODY), between(-BODY, BODY), TOP, 0.22]],
+    [12, () => [between(-BODY, BODY), between(-BODY, BODY), TOP, 0.2]],
     [5, () => {
-      const [x, y] = rotateZ([BODY, between(-BODY, BODY), 0, 0], (floor(random() * 4) * PI) / 2);
-      return [x, y, between(-TOP, TOP), 0.35];
+      const [x, y] = rotateZ([BODY, between(-BODY, BODY), 0], (floor(random() * 4) * PI) / 2);
+      return [x, y, between(-TOP, TOP), 0.3];
     }],
     [9, lit(onSegments(boxEdges(BODY, BODY, -TOP, TOP), 0.004), 0.95)],
-    // Pin 1 marker.
-    [0.7, () => {
-      const a = random() * TAU, r = 0.045 * sqrt(random());
-      return [-0.66 + r * cos(a), 0.66 + r * sin(a), TOP, 0.9];
+    // Pin 1 marker: a ring, as if pressed into the package.
+    [0.8, () => {
+      const a = random() * TAU, r = between(0.034, 0.045);
+      return [-0.66 + r * cos(a), 0.66 + r * sin(a), TOP, 0.8];
     }],
     // Die.
-    [7, () => [between(-DIE, DIE), between(-DIE, DIE), DIE_TOP, 0.4]],
+    [7, () => [between(-DIE, DIE), between(-DIE, DIE), DIE_TOP, 0.35]],
     [5, lit(onSegments(boxEdges(DIE, DIE, TOP, DIE_TOP), 0.004), 1)],
     [8, lit(onSegments(circuits, 0.003), 0.7, 1)],
-    [6, lit(onSegments(wires, 0.002), 0.45)],
+    [7, lit(onSegments(wires, 0.002), 0.2)],
     // Pins, traces and vias.
-    [17, lit(onSegments(pins, 0.024), 0.75, 1)],
-    [21, lit(onSegments(traces, 0.007), 0.45, 0.8)],
+    [16, lit(onSegments(pins, 0.022, 0.62), 0.14, 0.2, 0.6)],
+    [22, lit(onSegments(traces, 0.006), 0.13, 0.22)],
     [7, () => {
-      const [x, y, z] = pick(vias);
-      const a = random() * TAU, r = between(0.024, 0.038);
-      return [x + r * cos(a), y + r * sin(a), z, 1];
+      const [x, y, z, travel, phase] = pick(vias);
+      const a = random() * TAU, r = between(0.026, 0.037);
+      return [x + r * cos(a), y + r * sin(a), z, 0.38, travel, phase];
     }]
   ]);
 
-  // Turned and leaned back so its thickness shows.
-  // Raised a little, because the near side takes up more of the screen.
+  // Turned and leaned back so its thickness shows, and raised a little
+  // because the near side takes up more of the screen.
   return () => {
-    const [x, y, z, brightness] = rotateX(rotateZ(sample(), 0.5), -0.82);
-    return [x, y + 0.12, z, brightness];
+    let point;
+    do point = sample(); while (hiddenByChip(point));
+    const [x, y, z, ...rest] = rotateX(rotateZ(point, CHIP_TURN), CHIP_LEAN);
+    return [x, y + CHIP_RAISE, z, ...rest];
   };
 }
 
@@ -441,14 +487,27 @@ const CONTENT_SHAPES = { text: wordmark, image: silhouette, model };
 
 export const SHAPE_NAMES = [...Object.keys(SHAPES), ...Object.keys(CONTENT_SHAPES)];
 
-// Fills a list with `count` points of the shape named in the settings.
+// Makes `count` points of the shape named in the settings:
+//   points   x, y, z, brightness
+//   signals  travel, phase (phase is -1 where no signal runs)
 export async function buildShape(settings, count) {
   const make = SHAPES[settings.shape] || CONTENT_SHAPES[settings.shape];
   if (!make) throw new Error(`Unknown shape "${settings.shape}".`);
   const sample = await make(settings);
-  const data = new Float32Array(count * 4);
-  for (let i = 0; i < count; i++) data.set(sample(), i * 4);
-  return data;
+  const points = new Float32Array(count * 4);
+  const signals = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    // Pause now and then so the page never freezes while this runs.
+    if (i % 12000 === 11999) await new Promise((resolve) => setTimeout(resolve));
+    const [x, y, z, brightness, travel, phase] = sample();
+    points[i * 4] = x;
+    points[i * 4 + 1] = y;
+    points[i * 4 + 2] = z;
+    points[i * 4 + 3] = brightness;
+    signals[i * 2] = travel || 0;
+    signals[i * 2 + 1] = phase ?? -1;
+  }
+  return { points, signals };
 }
 
 // Loose cloud the particles start from when the page opens.
