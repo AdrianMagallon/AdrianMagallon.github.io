@@ -87,6 +87,14 @@ header.site-header {
   line-height: 1.5;
 }
 
+/* The homepage intro sits centered under the hero. */
+.intro { text-align: center; }
+.intro p {
+  margin-left: auto;
+  margin-right: auto;
+  text-wrap: balance;
+}
+
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -359,6 +367,7 @@ footer {
   font-size: 12px;
   color: #94a1ac;
   display: flex;
+  justify-content: center;
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -366,6 +375,8 @@ footer a { text-decoration: none; color: #b9c3cf; }
 footer a:hover { color: var(--accent); }
 
 @media (max-width: 600px) {
+  /* Name on one line, links together on the next. */
+  footer > span { flex-basis: 100%; text-align: center; }
   .sheet-head { flex-direction: column; }
   table.facts td:first-child { width: 110px; }
 }

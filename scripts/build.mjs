@@ -5,6 +5,9 @@
 //   projects/<repo>/index.html  one real page per project
 //   sitemap.xml                 list of every page, for Google
 //
+// It also refreshes the ?v= tags in index.html and chip/index.html, so that
+// browsers don't mix files saved from an earlier visit with new ones.
+//
 // Run it with:  node scripts/build.mjs
 // It needs no packages, only Node 18 or newer. The GitHub Action in
 // .github/workflows/build-site.yml runs it on every push and once a day.
@@ -12,7 +15,8 @@
 // Settings (username, which repos to show, your name) come from js/config.js,
 // the same file the browser uses.
 
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -258,6 +262,20 @@ function renderSitemap(config, repos) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+// A short code that changes whenever any of the tagged files does.
+async function assetVersion() {
+  const chipFiles = (await readdir(path.join(ROOT, "chip"))).filter((f) => /\.(js|css)$/.test(f)).sort();
+  const hash = createHash("sha256");
+  for (const file of ["css/style.css", "js/home-hero.js", ...chipFiles.map((f) => `chip/${f}`)]) {
+    hash.update(await readFile(path.join(ROOT, file)));
+  }
+  return hash.digest("hex").slice(0, 8);
+}
+
+function stampVersion(html, version) {
+  return html.replace(/\?v=[0-9a-f]{8}/g, `?v=${version}`);
+}
+
 // ---------- main ----------
 
 async function main() {
@@ -280,6 +298,11 @@ async function main() {
   index = replaceBlock(index, "projects", cards);
   index = replaceBlock(index, "footer", `    ${renderFooter(config)}`);
 
+  const version = await assetVersion();
+  index = stampVersion(index, version);
+  const chipPage = path.join(ROOT, "chip/index.html");
+  const chipHtml = stampVersion(await readFile(chipPage, "utf8"), version);
+
   await rm(path.join(ROOT, "projects"), { recursive: true, force: true });
   for (let i = 0; i < repos.length; i++) {
     const dir = path.join(ROOT, "projects", repos[i].name);
@@ -287,6 +310,7 @@ async function main() {
     await writeFile(path.join(dir, "index.html"), pages[i]);
   }
   await writeFile(path.join(ROOT, "index.html"), index);
+  await writeFile(chipPage, chipHtml);
   await writeFile(path.join(ROOT, "sitemap.xml"), renderSitemap(config, repos));
 
   console.log("Wrote index.html, sitemap.xml and one page per project.");

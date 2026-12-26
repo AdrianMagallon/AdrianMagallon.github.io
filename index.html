@@ -15,11 +15,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="chip/hero.css" />
-  <!-- Tells the browser which file "three" means in the hero's scripts. -->
+  <link rel="stylesheet" href="css/style.css?v=da9624ba" />
+  <link rel="stylesheet" href="chip/hero.css?v=da9624ba" />
+  <!-- "three" is the 3D library. The ?v= tags make browsers fetch new copies
+       after a change instead of mixing old and new files.
+       scripts/build.mjs updates them, so leave them as they are. -->
   <script type="importmap">
-  { "imports": { "three": "./vendor/three/three.module.js" } }
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "./chip/config.js": "./chip/config.js?v=da9624ba",
+      "./chip/shapes.js": "./chip/shapes.js?v=da9624ba",
+      "./chip/simulation.js": "./chip/simulation.js?v=da9624ba",
+      "./chip/hero.js": "./chip/hero.js?v=da9624ba"
+    }
+  }
   </script>
   <!-- Tells search engines who this site belongs to and which profiles
        are the same person. Keep the links in step with js/config.js. -->
@@ -49,7 +59,7 @@
   <!-- The text in this header is what search engines read first, so it's
        written straight into the page rather than filled in by JavaScript.
        Edit it here. -->
-  <header class="site-header">
+  <header class="site-header intro">
     <p class="eyebrow">— Project Portfolio —</p>
     <p>I'm an electrical engineering student at Chabot College. I build embedded hardware and firmware projects: ESP32 boards, cameras, robots, and the schematics that go with them.</p>
     <p>This is a running inventory of things I've built. Each entry opens a spec sheet with the details, the files, and the source code.</p>
@@ -134,6 +144,6 @@
   <script src="js/github-api.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/footer.js"></script>
-  <script type="module" src="js/home-hero.js"></script>
+  <script type="module" src="js/home-hero.js?v=da9624ba"></script>
 </body>
 </html>
