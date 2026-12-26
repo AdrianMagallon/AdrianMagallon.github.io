@@ -1,0 +1,38 @@
+// ===== EDIT THIS FILE =====
+// Settings for the particle page. The "Settings" button on the page changes
+// the same values live, and its "Copy settings" button gives you text you
+// can paste over the matching lines here.
+
+export const CONFIG = {
+  // Words drawn in outline on top of the particles.
+  text: "Adrian Magallon",
+
+  // What the particles build. One of:
+  //   "chip", "lotus", "sphere", "cube", "tree", "wave"
+  //   "text"   the words in `text`, as particles
+  //   "image"  the outline of the SVG or PNG in `image`
+  //   "model"  the 3D model in `model`
+  shape: "chip",
+
+  // Files for the "image" and "model" shapes, relative to this folder,
+  // e.g. "logo.svg" or "rover.glb". A model must be a single .glb file
+  // without Draco or Meshopt compression.
+  image: "",
+  model: "",
+
+  // How many particles to draw. If a device can't keep up, the page lowers
+  // this by itself.
+  particleCount: 250000,
+
+  // How far particles fly when the pointer moves. 0 turns it off.
+  scatterIntensity: 1,
+
+  // Seconds to get back into shape once the pointer stops.
+  reformSeconds: 1.5,
+
+  // Particle size in pixels.
+  particleSize: 1.5,
+
+  color: "#f2f4f7",
+  background: "#08090b"
+};
