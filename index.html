@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=043d1752" />
-  <link rel="stylesheet" href="chip/hero.css?v=043d1752" />
+  <link rel="stylesheet" href="css/style.css?v=404c8a96" />
+  <link rel="stylesheet" href="chip/hero.css?v=404c8a96" />
   <!-- "three" is the 3D library. The ?v= tags make browsers fetch new copies
        after a change instead of mixing old and new files.
        scripts/build.mjs updates them, so leave them as they are. -->
@@ -24,10 +24,21 @@
   {
     "imports": {
       "three": "./vendor/three/three.module.js",
-      "./chip/config.js": "./chip/config.js?v=043d1752",
-      "./chip/shapes.js": "./chip/shapes.js?v=043d1752",
-      "./chip/simulation.js": "./chip/simulation.js?v=043d1752",
-      "./chip/hero.js": "./chip/hero.js?v=043d1752"
+      "./chip/config.js": "./chip/config.js?v=404c8a96",
+      "./chip/shapes.js": "./chip/shapes.js?v=404c8a96",
+      "./chip/simulation.js": "./chip/simulation.js?v=404c8a96",
+      "./chip/hero.js": "./chip/hero.js?v=404c8a96",
+      "./chip/shaders.js": "./chip/shaders.js?v=404c8a96",
+      "./chip/view.js": "./chip/view.js?v=404c8a96",
+      "./chip/pointer.js": "./chip/pointer.js?v=404c8a96",
+      "./chip/title.js": "./chip/title.js?v=404c8a96",
+      "./chip/motion.js": "./chip/motion.js?v=404c8a96",
+      "./chip/quality.js": "./chip/quality.js?v=404c8a96",
+      "./js/config.js": "./js/config.js?v=404c8a96",
+      "./js/github-api.js": "./js/github-api.js?v=404c8a96",
+      "./js/shared/format.js": "./js/shared/format.js?v=404c8a96",
+      "./js/shared/render.js": "./js/shared/render.js?v=404c8a96",
+      "./js/shared/repos.js": "./js/shared/repos.js?v=404c8a96"
     }
   }
   </script>
@@ -139,11 +150,8 @@
     <!-- BUILD:footer:end -->
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/github-api.js"></script>
-  <script src="js/catalog.js"></script>
-  <script src="js/footer.js"></script>
-  <script type="module" src="js/home-hero.js?v=043d1752"></script>
+  <script type="module" src="js/catalog.js?v=404c8a96"></script>
+  <script type="module" src="js/footer.js?v=404c8a96"></script>
+  <script type="module" src="js/home-hero.js?v=404c8a96"></script>
 </body>
 </html>

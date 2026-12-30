@@ -2,7 +2,13 @@
 // them in), so the page is complete without this file. All this does is
 // swap in a fresh list from GitHub, so a repo you made five minutes ago
 // shows up before the next build runs.
-async function renderCatalog() {
+
+import { CONFIG } from "./config.js";
+import { fetchRepos } from "./github-api.js";
+import { escapeHtml, projectPath } from "./shared/format.js";
+import { renderCard } from "./shared/render.js";
+
+async function showCatalog() {
   const grid = document.getElementById("catalog-grid");
 
   // Projects that already have a real page under projects/<name>/.
@@ -15,12 +21,15 @@ async function renderCatalog() {
     grid.innerHTML = `<p class="state-msg">Loading portfolio from GitHub…</p>`;
   }
 
+  // Link to the project's own page when the build has made one. A brand-new
+  // repo doesn't have one yet, so it falls back to the page that loads its
+  // details live.
+  const pageFor = (repo) => built.has(repo.name)
+    ? projectPath(repo.name)
+    : `project.html?repo=${encodeURIComponent(repo.name)}`;
+
   try {
-    const repos = await fetchRepos(
-      CONFIG.githubUsername,
-      CONFIG.repoAllowlist,
-      CONFIG.repoBlocklist
-    );
+    const repos = await fetchRepos(CONFIG);
 
     if (repos.length === 0) {
       if (!hasBuiltCards) {
@@ -29,39 +38,7 @@ async function renderCatalog() {
       return;
     }
 
-    grid.innerHTML = "";
-    repos.forEach((repo, i) => {
-      const card = document.createElement("a");
-      card.className = "card";
-      card.dataset.repo = repo.name;
-      // Link to the project's own page when the build has made one. A
-      // brand-new repo doesn't have one yet, so it falls back to the
-      // page that loads its details live.
-      card.href = built.has(repo.name)
-        ? `projects/${encodeURIComponent(repo.name)}/`
-        : `project.html?repo=${encodeURIComponent(repo.name)}`;
-
-      const updated = new Date(repo.pushed_at);
-      const isActive = (Date.now() - updated.getTime()) < 1000 * 60 * 60 * 24 * 365;
-
-      card.innerHTML = `
-        <div class="card-top">
-          <span class="card-num mono">${catalogNumber(i)}</span>
-          <span class="stamp ${isActive ? "" : "archived"}">${isActive ? "Active" : "Archived"}</span>
-        </div>
-        <h2>${escapeHtml(repo.name)}</h2>
-        <p class="desc">${escapeHtml(repo.description || "No description provided.")}</p>
-        <div class="tags">
-          ${repo.language ? `<span class="tag">${escapeHtml(repo.language)}</span>` : ""}
-          ${repo.stargazers_count > 0 ? `<span class="tag">★ ${repo.stargazers_count}</span>` : ""}
-        </div>
-        <div class="card-foot">
-          <span>Updated ${formatDate(repo.pushed_at)}</span>
-          <span>View spec →</span>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
+    grid.innerHTML = repos.map((repo, i) => renderCard(repo, i, pageFor(repo))).join("\n");
   } catch (err) {
     console.error(err);
     // The cards written into the page are still good — only show an
@@ -74,4 +51,4 @@ async function renderCatalog() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", renderCatalog);
+showCatalog();

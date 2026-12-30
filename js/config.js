@@ -5,7 +5,7 @@
 // The page title, heading and intro text are NOT here: they're written
 // directly in index.html so search engines can read them.
 
-const CONFIG = {
+export const CONFIG = {
   // Your GitHub username (required)
   githubUsername: "AdrianMagallon",
 

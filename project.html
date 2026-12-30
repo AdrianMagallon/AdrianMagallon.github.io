@@ -15,7 +15,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=404c8a96" />
+  <!-- The ?v= tags make browsers fetch new copies after a change instead of
+       mixing old and new files. scripts/build.mjs updates them, so leave
+       them as they are. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/config.js": "./js/config.js?v=404c8a96",
+      "./js/github-api.js": "./js/github-api.js?v=404c8a96",
+      "./js/shared/format.js": "./js/shared/format.js?v=404c8a96",
+      "./js/shared/render.js": "./js/shared/render.js?v=404c8a96",
+      "./js/shared/repos.js": "./js/shared/repos.js?v=404c8a96"
+    }
+  }
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js" defer></script>
 </head>
 <body>
@@ -27,19 +41,13 @@
     <p class="state-msg">Loading…</p>
   </main>
 
-  <footer id="site-footer"></footer>
+  <footer id="site-footer">
+    <!-- BUILD:footer:start -->
+    <span>© 2026 Adrian Magallon</span><a href="https://github.com/AdrianMagallon" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/adrian-magallon" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <!-- BUILD:footer:end -->
+  </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/github-api.js"></script>
-  <script src="js/detail.js"></script>
-  <script>
-    const footerLinks = [];
-    if (CONFIG.links.github) footerLinks.push(`<a href="${CONFIG.links.github}" target="_blank" rel="noopener noreferrer">GitHub</a>`);
-    if (CONFIG.links.linkedin) footerLinks.push(`<a href="${CONFIG.links.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
-    if (CONFIG.links.email) footerLinks.push(`<a href="mailto:${CONFIG.links.email}">Email</a>`);
-    document.getElementById("site-footer").innerHTML =
-      `<span>© ${new Date().getFullYear()} ${CONFIG.ownerName}</span>` + footerLinks.join("");
-  </script>
+  <script type="module" src="js/detail.js?v=404c8a96"></script>
+  <script type="module" src="js/footer.js?v=404c8a96"></script>
 </body>
 </html>
