@@ -14,7 +14,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/style.css?v=00000000" />
+  <!-- The ?v= tags make browsers fetch new copies after a change instead of
+       mixing old and new files. scripts/build.mjs updates them, so leave
+       them as they are. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "/js/config.js": "/js/config.js?v=00000000"
+    }
+  }
+  </script>
   <script type="application/ld+json">
 {{JSON_LD}}
   </script>
@@ -27,42 +37,11 @@
   </header>
 
   <main class="spec-sheet">
-    <div class="sheet">
-      <div class="sheet-head">
-        <div>
-          <span class="card-num mono">SPEC SHEET</span>
-          <h1>{{NAME}}</h1>
-        </div>
-        <span class="stamp">{{STAMP}}</span>
-      </div>
-
-      <table class="facts">
-        <tr><td>Description</td><td>{{FACT_DESCRIPTION}}</td></tr>
-        <tr><td>Primary language</td><td>{{FACT_LANGUAGE}}</td></tr>
-        <tr><td>Full stack</td><td>{{FACT_STACK}}</td></tr>
-        <tr><td>Created</td><td>{{FACT_CREATED}}</td></tr>
-        <tr><td>Last updated</td><td>{{FACT_UPDATED}}</td></tr>
-        <tr><td>Stars</td><td>{{FACT_STARS}}</td></tr>
-        <tr><td>License</td><td>{{FACT_LICENSE}}</td></tr>
-      </table>
-
-      <div class="cta-row">
-        <a class="btn primary" href="{{REPO_URL}}" target="_blank" rel="noopener">View on GitHub</a>
-        <a class="btn" href="{{ZIP_URL}}">Download ZIP</a>
-        {{DEMO_BUTTON}}
-      </div>
-
-      <div class="readme">{{README}}</div>
-
-      <div class="manifest">
-        <h3>File manifest (repo root)</h3>{{FILE_ROWS}}
-      </div>
-    </div>
+{{SHEET}}
   </main>
 
   <footer id="site-footer">{{FOOTER}}</footer>
 
-  <script src="/js/config.js"></script>
-  <script src="/js/footer.js"></script>
+  <script type="module" src="/js/footer.js?v=00000000"></script>
 </body>
 </html>
