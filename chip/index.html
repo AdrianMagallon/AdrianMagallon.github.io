@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="hero.css?v=663381c4" />
-  <link rel="stylesheet" href="style.css?v=663381c4" />
+  <link rel="stylesheet" href="hero.css?v=404c8a96" />
+  <link rel="stylesheet" href="style.css?v=404c8a96" />
   <!-- "three" is the 3D library. The ?v= tags make browsers fetch new copies
        after a change instead of mixing old and new files.
        scripts/build.mjs updates them, so leave them as they are. -->
@@ -20,11 +20,17 @@
     "imports": {
       "three": "../vendor/three/three.module.js",
       "three/addons/": "../vendor/three/addons/",
-      "./config.js": "./config.js?v=663381c4",
-      "./shapes.js": "./shapes.js?v=663381c4",
-      "./simulation.js": "./simulation.js?v=663381c4",
-      "./hero.js": "./hero.js?v=663381c4",
-      "./panel.js": "./panel.js?v=663381c4"
+      "./config.js": "./config.js?v=404c8a96",
+      "./shapes.js": "./shapes.js?v=404c8a96",
+      "./simulation.js": "./simulation.js?v=404c8a96",
+      "./hero.js": "./hero.js?v=404c8a96",
+      "./shaders.js": "./shaders.js?v=404c8a96",
+      "./view.js": "./view.js?v=404c8a96",
+      "./pointer.js": "./pointer.js?v=404c8a96",
+      "./title.js": "./title.js?v=404c8a96",
+      "./motion.js": "./motion.js?v=404c8a96",
+      "./quality.js": "./quality.js?v=404c8a96",
+      "./panel.js": "./panel.js?v=404c8a96"
     }
   }
   </script>
@@ -41,6 +47,6 @@
   <button class="panel-toggle" id="panel-toggle" type="button" aria-expanded="false" aria-controls="panel" hidden>Settings</button>
   <form class="panel" id="panel" aria-label="Particle settings" hidden></form>
 
-  <script type="module" src="main.js?v=663381c4"></script>
+  <script type="module" src="main.js?v=404c8a96"></script>
 </body>
 </html>
